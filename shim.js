@@ -3,8 +3,8 @@
    (db, assets, downloads) die ze eerst in Claude hadden, maar nu via Supabase.
    Vul hieronder je eigen Supabase-gegevens in (zie LEESMIJ.md). */
 window.PLANNER_CONFIG = window.PLANNER_CONFIG || {
-  supabaseUrl: 'VUL_HIER_JE_SUPABASE_URL_IN',
-  supabaseKey: 'VUL_HIER_JE_PUBLISHABLE_KEY_IN'
+  supabaseUrl: 'https://bniguvbibjuxmviejcxc.supabase.co',
+  supabaseKey: 'sb_publishable_cwyVEe6TjlEJfvygeCScFw_298BxBsM'
 };
 
 (function () {
