@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gegevens overzetten</title>
+<style>
+body{margin:0;background:#f7f1ed;color:#3b2a2f;font:16px/1.55 system-ui,sans-serif;display:grid;place-items:center;min-height:100vh;padding:20px;box-sizing:border-box}
+.box{width:min(520px,100%);background:#fffcfa;border-radius:18px;padding:28px;box-shadow:0 10px 30px rgba(60,40,30,.12)}
+h1{font-family:Georgia,serif;font-weight:500;margin:0 0 8px}
+button,label.btn{display:inline-block;margin-top:14px;font:inherit;padding:12px 18px;border:0;border-radius:12px;background:#5e5946;color:#fff;cursor:pointer}
+#log{margin-top:16px;font-size:14px;white-space:pre-wrap;color:#5e5946}
+a{color:#8f6b5f}
+</style>
+</head>
+<body>
+<div class="box">
+<h1>Gegevens overzetten</h1>
+<p>Kies het bestand <b>planner-overzetten.json</b>. Je planner, je Jellycat Journal en je foto's komen dan in je eigen account te staan. Gegevens die er al stonden met dezelfde naam worden vervangen.</p>
+<label class="btn" for="f">Bestand kiezen</label><input id="f" type="file" accept=".json,application/json" hidden>
+<div id="log"></div>
+</div>
+<script src="/shim.js" data-app="planner"></script>
+<script>
+const log=t=>{document.getElementById('log').textContent+=t+'\n'};
+document.getElementById('f').addEventListener('change',async e=>{
+  const file=e.target.files[0];if(!file)return;
+  let d;try{d=JSON.parse(await file.text())}catch(err){log('Dit bestand kan ik niet lezen.');return}
+  const sb=await window.plannerAuth.ready;const {data:{user}}=await sb.auth.getUser();
+  for(const app of ['planner','jellycat']){
+    const docs=(d[app]&&d[app].docs)||[];if(!docs.length)continue;
+    log('Bezig met '+(app==='planner'?'je planner':'je Jellycat Journal')+' ('+docs.length+' onderdelen)…');
+    for(let i=0;i<docs.length;i+=200){
+      const rows=docs.slice(i,i+200).map(x=>({user_id:user.id,app,path:x.path,data:x.data,updated_at:new Date().toISOString()}));
+      const {error}=await sb.from('docs').upsert(rows);if(error){log('Er ging iets mis: '+error.message);return}
+    }
+  }
+  const ph=d.photos||[];let ok=0;
+  if(ph.length)log('Foto\'s overzetten ('+ph.length+')…');
+  for(const p of ph){
+    const bin=atob(p.b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
+    const {error}=await sb.storage.from('photos').upload(user.id+'/'+p.id,new Blob([u],{type:p.type||'image/jpeg'}),{contentType:p.type||'image/jpeg',upsert:true});
+    if(error)log('Foto lukte niet: '+error.message);else ok++;
+  }
+  if(ph.length)log(ok+' van '+ph.length+' foto\'s gelukt.');
+  log('\nKlaar! Je kunt dit bestand nu weggooien.');
+  const a=document.createElement('a');a.href='/';a.textContent='Open je planner';document.getElementById('log').appendChild(a);
+});
+</script>
+</body>
+</html>
