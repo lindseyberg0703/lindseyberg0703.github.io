@@ -178,5 +178,34 @@ window.PLANNER_CONFIG = window.PLANNER_CONFIG || {
     ready
   };
 
-  if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('/sw.js').catch(() => {});
+  if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' }).then(r => r.update()).catch(() => {});
+
+  /* Nieuwe versie online? Dan een balkje om te vernieuwen (alleen in het hoofdvenster). */
+  if (location.protocol === 'https:' && window.top === window) {
+    const sig = async () => {
+      const r = await fetch(location.pathname, { cache: 'no-store' });
+      const t = await r.text(); let h = 0;
+      for (let i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) | 0;
+      return t.length + ':' + h;
+    };
+    let base = null, shown = false;
+    const check = async () => {
+      if (shown) return;
+      try {
+        const now = await sig();
+        if (base === null) { base = now; return; }
+        if (now !== base) {
+          shown = true;
+          const b = document.createElement('button');
+          b.textContent = 'Er staat een nieuwe versie klaar. Tik hier om te vernieuwen.';
+          b.style.cssText = 'position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:99999;background:#5e5946;color:#f7f1ed;border:0;border-radius:999px;padding:12px 20px;font:500 15px system-ui,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.25);cursor:pointer;max-width:92vw';
+          b.onclick = () => location.reload();
+          document.body.appendChild(b);
+        }
+      } catch (e) {}
+    };
+    check();
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') check(); });
+    setInterval(check, 10 * 60 * 1000);
+  }
 })();

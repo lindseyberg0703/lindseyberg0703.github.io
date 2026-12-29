@@ -1,5 +1,5 @@
 /* Service worker: laat foto's zien en houdt de app snel. */
-const SHELL = 'planner-shell-v1', PICS = 'planner-photos-v1', META = 'planner-meta';
+const SHELL = 'planner-shell-v2', PICS = 'planner-photos-v1', META = 'planner-meta';
 const FILES = ['/', '/index.html', '/shim.js', '/manifest.webmanifest', '/icon-192.png', '/icon-512.png', '/jellycat/', '/jellycat/index.html'];
 
 self.addEventListener('install', e => { e.waitUntil(caches.open(SHELL).then(c => c.addAll(FILES).catch(() => {}))); self.skipWaiting(); });
@@ -36,5 +36,5 @@ self.addEventListener('fetch', e => {
   const m = u.pathname.match(/^\/_blob\/([A-Za-z0-9_-]+)/);
   if (m) { e.respondWith(photo(e.request, m[1])); return; }
   /* eerst het netwerk (nieuwste versie), anders uit de cache (offline) */
-  e.respondWith(fetch(e.request).then(r => { if (r.ok) { const copy = r.clone(); caches.open(SHELL).then(c => c.put(e.request, copy)); } return r; }).catch(() => caches.match(e.request).then(r => r || caches.match('/index.html'))));
+  e.respondWith(fetch(e.request, { cache: 'no-cache' }).then(r => { if (r.ok) { const copy = r.clone(); caches.open(SHELL).then(c => c.put(e.request, copy)); } return r; }).catch(() => caches.match(e.request).then(r => r || caches.match('/index.html'))));
 });
