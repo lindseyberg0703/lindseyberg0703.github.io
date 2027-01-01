@@ -175,6 +175,7 @@ h5{font:500 12.5px "DM Sans",sans-serif;letter-spacing:.14em;text-transform:uppe
 .lv{display:flex;gap:6px;flex-wrap:wrap}
 .lv button{min-width:38px;min-height:42px;border-radius:6px;border:2px solid transparent;font-size:13px;font-weight:700;padding:2px 6px}
 .lv button.on{border-color:var(--pi)}
+.lv .opt{display:inline-flex;align-items:center;gap:6px;background:var(--soft);font-weight:500;padding:4px 10px;min-height:36px}.lv .opt .dot{width:12px;height:12px;border-radius:50%;flex:none}.lv .opt.on{background:var(--pp);border-color:var(--pi)}.lv .opt.add{min-width:36px;justify-content:center;font-size:18px}
 .pxrow{display:grid;grid-template-columns:110px minmax(0,1fr);gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--pl)}
 .pxrow:last-child{border:0}
 .strip{display:grid;grid-template-columns:repeat(30,minmax(0,1fr));gap:2px}.strip i{aspect-ratio:1;border-radius:2px;background:var(--pr)}
@@ -349,17 +350,25 @@ const tmin=t=>{const[h,m]=String(t||'0:0').split(':').map(Number);return (h||0)*
 const REP=[['','Niet'],['d','Elke dag'],['w','Elke week'],['2w','Elke 2 weken'],['m','Elke maand'],['y','Elk jaar']];
 const MT=[['Boek','Boek'],['Film','Film'],['Serie','Serie'],['Reis','Reis'],['Overig','Overig']];
 const MONEYCATS=['Boodschappen','Wonen','Vervoer','Uitjes','Eten buiten de deur','Kleding','Verzorging','Abonnementen','Cadeaus','Studie','Hobby','Salaris','Tikkies','Declaraties','Spaarrekening','Creditcard','Overig'];
-const DEF={pixv:6,soft:{start:'',daily:[{id:'wake',n:'⏰ 30 minuten eerder opstaan'},{id:'walk',n:'🚶‍♀️ 30 minuten wandelen'},{id:'read',n:'📖 10 bladzijdes lezen voor het slapen',link:'read'},{id:'water',n:'💧 2 liter water',link:'water'},{id:'scroll',n:'📵 Niet doomscrollen na 22.00 uur'}],weekly:[{id:'prep',n:'🥗 Meal prep'},{id:'rest',n:'🛋️ Eén volledige rustdag'}]},room:{spots:['Bed','Bureau','Stoel','Vloer','Nachtkastje','Kast','Vensterbank'],reward:{title:'Een nieuwe Jellycat',need:30,base:0},instant:['Een aflevering van je serie kijken','3 lievelingsliedjes luisteren','Een kopje thee of chocomel maken','10 minuten lekker op je telefoon']},pal:'aarde',name:'',readGoal:12,jar:[],
+const SPORTLV=['Gesport','Badminton','Gym','Hardlopen','Padel','Pilates','Boulderen','Tennis','Niets'],SPORTC=['#F07A2E','#F6B7D2','#B0306A','#9CC8F0','#E79AC0','#7FB2E5','#9A8AD8','#F2B6A0','#B9C7A7'];
+const READLV=['1-10 blz','11-25 blz','26-50 blz','51-100 blz','100+ blz','Niet gelezen'],READC=[36,52,68,84,100].map(x=>`color-mix(in srgb,#A06BD6 ${x}%,var(--card))`).concat('#D8D2CC');
+const DEF={pixv:7,soft:{start:'',daily:[{id:'wake',n:'⏰ 30 minuten eerder opstaan'},{id:'walk',n:'🚶‍♀️ 30 minuten wandelen'},{id:'read',n:'📖 10 bladzijdes lezen voor het slapen',link:'read'},{id:'water',n:'💧 2 liter water',link:'water'},{id:'scroll',n:'📵 Niet doomscrollen na 22.00 uur'}],weekly:[{id:'prep',n:'🥗 Meal prep'},{id:'rest',n:'🛋️ Eén volledige rustdag'}]},room:{spots:['Bed','Bureau','Stoel','Vloer','Nachtkastje','Kast','Vensterbank'],reward:{title:'Een nieuwe Jellycat',need:30,base:0},instant:['Een aflevering van je serie kijken','3 lievelingsliedjes luisteren','Een kopje thee of chocomel maken','10 minuten lekker op je telefoon']},pal:'aarde',name:'',readGoal:12,jar:[],
 cats:[{id:'c1',n:'Persoonlijk',c:'#C25A72'},{id:'c2',n:'Werk',c:'#2F7FD1'},{id:'c3',n:'Studie',c:'#D9970D'},{id:'c4',n:'Sociaal',c:'#8A5CD6'},{id:'c5',n:'Gezondheid',c:'#3F9F5F'}],
 pix:[
 {id:'mood',n:'Stemming',t:'s',sh:1,c:'#E8457C',lv:['Rot','Matig','Oké','Goed','Super'],cols:['#6B7A99','#9FB3C8','#F3C96B','#F59FB6','#E8457C']},
 {id:'sleep',n:'Slaap',t:'s',sh:1,c:'#5B6CD9',lv:['0-3 uur','4-6 uur','7 uur','8-10 uur','10+ uur'],cols:['#d9d4ef','#b3aae0','#8a7fd0','#5f52bb','#3b2f8f']},
-{id:'sport',n:'Sport',t:'y',c:'#F07A2E'},
+{id:'rate',n:'Mijn dag',t:'s',sh:1,c:'#79AD74',lv:['★','★★','★★★','★★★★','★★★★★'],cols:['#D9776F','#EBA98A','#EDD38A','#B5D3A0','#79AD74']},
+{id:'sport',n:'Training',t:'o',c:'#F07A2E',lv:SPORTLV,cols:SPORTC},
 {id:'food',n:'Gezond eten',t:'s',sh:1,c:'#3F9F5F',lv:['1 van 4','2 van 4','3 van 4','Alle 4']},
-{id:'read',n:'Lezen',t:'s',sh:1,c:'#A06BD6',lv:['1-10 blz','11-25 blz','26-50 blz','51-100 blz','100+ blz']},
+{id:'read',n:'Lezen',t:'s',sh:1,c:'#A06BD6',lv:READLV,cols:READC},
 {id:'water',n:'Water drinken',t:'s',sh:1,c:'#2FA7DB',lv:['<2 glazen','2-4','4-6','6-8','8+']},
 {id:'study',n:'Studeren',t:'y',c:'#D9A21B'},
-{id:'nobuy',n:'Geen onnodige aankopen',t:'y',c:'#C58B3C'}],
+{id:'nobuy',n:'Geen onnodige aankopen',t:'y',c:'#C58B3C'},
+{id:'health',n:'Gezondheid',t:'o',c:'#8DBF8B',lv:['Goed','Verkouden','Koorts','Hoofdpijn','Buikpijn','Lichaamspijn','Misselijk','Keelpijn'],cols:['#8DBF8B','#F2B8C6','#E0607E','#F2D37E','#E89A6F','#C9A0DC','#A7D3C9','#D98CA7']},
+{id:'skin',n:'Huid',t:'o',c:'#F2B8C6',lv:['Rustig','Puistjes','Vet','Droog','Roodheid','Gevoelig'],cols:['#F7D6DC','#C2457A','#F2DE8A','#EDC3A0','#E0707A','#C9B3E6']},
+{id:'dream',n:'Dromen',t:'o',c:'#9A8AD8',lv:['Blij','Verdrietig','Eng','Grappig of raar','Romantisch','Saai','Weet ik niet meer'],cols:['#F5B08A','#7E9BE0','#8B3FC2','#F4A7C8','#E0457C','#C5A3E3','#3A3530']},
+{id:'period',n:'Menstruatie',t:'y',c:'#C9485B'},
+{id:'cry',n:'Vandaag gehuild',t:'y',c:'#7FA8D9'}],
 budgets:{},
 notif:{deadl:{on:true,time:'09:00'},appt:{on:true,min:30},pix:{on:true,time:'21:00'},habit:{on:true,time:'20:00'},bday:{on:true,time:'19:00'}}};
 
@@ -371,7 +380,7 @@ let M=today().slice(0,7), taskF='alles', medF='alles', jq='', jd='', jed=false, 
 /* ---------- opslag ---------- */
 const CK='lp-cache-v1';
 const saveCache=()=>{try{localStorage.setItem(CK,JSON.stringify({items:[...S.items.values()],cfg:S.cfg}))}catch(e){}};
-const mergeCfg=o=>{const c=clone(DEF);for(const k in o)c[k]=(k==='notif')?Object.assign(c.notif,o.notif):o[k];for(const k in DEF.notif)c.notif[k]=Object.assign({},DEF.notif[k],c.notif[k]);if(!(o.pixv>=5))c.pal='aarde';if(!(o.pixv>=4)){c.pix=c.pix.map(x=>{const d=DEF.pix.find(y=>y.id===x.id);return d&&['sleep','read','food','water'].includes(x.id)&&!(o.pixv>=2)?Object.assign({},x,{t:d.t,sh:d.sh,lv:d.lv,cols:d.cols}):(x.id==='mood'&&!(o.pixv>=3))?Object.assign({},x,{sh:1}):x});if(!c.pix.some(x=>x.id==='nobuy'))c.pix.push(clone(DEF.pix.find(x=>x.id==='nobuy')));c.pixv=4}if(!(o.pixv>=6)){c.pix=c.pix.map(x=>x.id==='food'&&(x.lv||[]).length===5?Object.assign({},x,{lv:clone(DEF.pix.find(y=>y.id==='food').lv)},x.cols?{cols:x.cols.slice(0,3).concat(x.cols[4])}:{}):x)}c.pixv=6;return c};
+const mergeCfg=o=>{const c=clone(DEF);for(const k in o)c[k]=(k==='notif')?Object.assign(c.notif,o.notif):o[k];for(const k in DEF.notif)c.notif[k]=Object.assign({},DEF.notif[k],c.notif[k]);if(!(o.pixv>=5))c.pal='aarde';if(!(o.pixv>=4)){c.pix=c.pix.map(x=>{const d=DEF.pix.find(y=>y.id===x.id);return d&&['sleep','read','food','water'].includes(x.id)&&!(o.pixv>=2)?Object.assign({},x,{t:d.t,sh:d.sh,lv:d.lv,cols:d.cols}):(x.id==='mood'&&!(o.pixv>=3))?Object.assign({},x,{sh:1}):x});if(!c.pix.some(x=>x.id==='nobuy'))c.pix.push(clone(DEF.pix.find(x=>x.id==='nobuy')));c.pixv=4}if(!(o.pixv>=6)){c.pix=c.pix.map(x=>x.id==='food'&&(x.lv||[]).length===5?Object.assign({},x,{lv:clone(DEF.pix.find(y=>y.id==='food').lv)},x.cols?{cols:x.cols.slice(0,3).concat(x.cols[4])}:{}):x)}if(!(o.pixv>=7)){const dd=id=>clone(DEF.pix.find(y=>y.id===id));c.pix=c.pix.map(x=>{if(x.id==='sport'&&x.t==='y')return Object.assign({},x,{t:'o',n:x.n==='Sport'?'Training':x.n,lv:clone(SPORTLV),cols:clone(SPORTC)});if(x.id==='read'&&(x.lv||[]).length===5&&!x.cols)return Object.assign({},x,{lv:clone(READLV),cols:clone(READC)});return x});const at=c.pix.findIndex(x=>x.id==='mood');if(!c.pix.some(x=>x.id==='rate'))c.pix.splice(at+1,0,dd('rate'));['health','skin','dream','period','cry'].forEach(id=>{if(!c.pix.some(x=>x.id===id))c.pix.push(dd(id))})}c.pixv=7;return c};
 try{const c=JSON.parse(localStorage.getItem(CK));if(c){c.items.forEach(o=>S.items.set(o.id,o));S.cfg=mergeCfg(c.cfg||{})}}catch(e){}
 const chain={};
 function write(id,fn){chain[id]=(chain[id]||Promise.resolve()).then(fn).catch(e=>toast('Opslaan lukte niet ('+(e?.code||'fout')+'). Probeer het zo nog eens.'))}
@@ -471,8 +480,14 @@ const sortT=(a,b)=>('hnl'.indexOf(a.prio||'n')-'hnl'.indexOf(b.prio||'n'))||Stri
 const entBtn=e=>`<button class="ent" data-act="edit" data-id="${esc(e.id)}"><span class="dot" style="background:${esc(e.c)}"></span><span class="tm">${esc(e.tm||'Hele dag')}${e.end?'–'+esc(e.end):''}</span><span>${esc(e.t)}</span></button>`;
 const empty=t=>`<div class="empty">${t}</div>`;
 const lists=()=>[...new Set(all('task').map(t=>t.list).filter(Boolean))];
-const pixCol=(p,v)=>{if(!v)return'';if(p.t==='y')return p.c;if(p.cols)return p.cols[v-1];const n=(p.lv&&p.lv.length)||5;return `color-mix(in srgb,${p.c} ${Math.round(20+v*80/n)}%,var(--card))`};
-const habDone=(h,s)=>{const d=day(s);return h.link?!!(d.p&&d.p[h.link]>0):!!(d.h&&d.h[h.id])};
+const pv=v=>Array.isArray(v)?v.filter(x=>+x>0).map(Number):(+v>0?[+v]:[]);
+const OPC=['#E8A0A8','#9CC8F0','#F2D37E','#A7D3C9','#C9A0DC','#F2B6A0','#B9C7A7','#E0607E','#7FB2E5','#D9BFB1'];
+const optCol=(p,i)=>(p.cols&&p.cols[i-1])||OPC[(i-1)%OPC.length];
+const plab=(p,v)=>p.t==='y'?'gedaan':pv(v).map(i=>(p.lv||[])[i-1]||i).join(' + ');
+const sportOK=v=>pv(v).some(i=>(S.cfg.pix.find(x=>x.id==='sport')?.lv||[])[i-1]!=='Niets');
+const readOK=v=>+v>=1&&+v<=5;
+const pixCol=(p,v)=>{const a=pv(v);if(!a.length)return'';if(p.t==='o'){return a.length>1?`linear-gradient(135deg,${optCol(p,a[0])} 0 50%,${optCol(p,a[1])} 50% 100%)`:optCol(p,a[0])}v=a[0];if(p.t==='y')return p.c;if(p.cols)return p.cols[v-1];const n=(p.lv&&p.lv.length)||5;return `color-mix(in srgb,${p.c} ${Math.round(20+v*80/n)}%,var(--card))`};
+const habDone=(h,s)=>{const d=day(s);return h.link?!!(d.p&&pv(d.p[h.link]).length):!!(d.h&&d.h[h.id])};
 function streak(h){let s=today(),n=0;if(!habDone(h,s))s=addD(s,-1);while(n<4000&&habDone(h,s)){n++;s=addD(s,-1)}return n}
 function nextBday(b){const y=new Date().getFullYear();let n=ds(pd(y+b.slice(4)));if(n<today())n=ds(pd((y+1)+b.slice(4)));return n}
 function choreNext(c){return c.last?addD(c.last,Number(c.every)||7):today()}
@@ -491,7 +506,7 @@ let D=today();
 const FOOD=[['groente','Groente gegeten'],['fruit','Fruit gegeten'],['gekookt','Zelf gekookt'],['snack','Weinig snacks']];
 const foodN=f=>FOOD.filter(([k])=>f&&f[k]).length;
 /* gezond eten telt nu 4 vinkjes: pixels van eerdere dagen meetellen zonder 'vaste tijden' */
-function fixFood(){for(const o of all('day')){const p=o.p||{};let w=o.food?foodN(o.food):(+p.food>4?4:p.food);if(o.food&&!w)w=undefined;if((p.food||undefined)!==(w||undefined)){const c=clone(o);c.p=Object.assign({},c.p);if(w)c.p.food=w;else delete c.p.food;put(c,true)}}}
+function fixFood(){for(const o of all('day')){const p=o.p||{};if(o.close&&+o.close.score>0&&!p.rate){const c=clone(o);c.p=Object.assign({},c.p,{rate:+o.close.score});put(c,true);continue}let w=o.food?foodN(o.food):(+p.food>4?4:p.food);if(o.food&&!w)w=undefined;if((p.food||undefined)!==(w||undefined)){const c=clone(o);c.p=Object.assign({},c.p);if(w)c.p.food=w;else delete c.p.food;put(c,true)}}}
 const sleepLv=h=>h<4?1:h<6.5?2:h<7.5?3:h<=10?4:5;
 const HCOL=['--p1','--p2','--p3','--p4','--p5','--p6'];
 const AFF=['Kleine stapjes tellen ook.','Je hoeft niet alles vandaag te doen.','Rust nemen is ook vooruitgaan.','Vandaag is een nieuwe bladzijde.','Zacht zijn voor jezelf is een keuze.','Goed genoeg is ook goed.','Je mag trots zijn op wat je al doet.','Eén ding tegelijk is genoeg.','Je tempo is het goede tempo.','Wat je vandaag plant, hoeft niet perfect.'];
@@ -525,7 +540,7 @@ V.vandaag=()=>{const t=today(),s=D,d=day(s),ev=entries(s),habs=all('habit');
  <div class="card dark"><h3>Slaap <span class="sm" style="color:#f6e3e6">${sl?sl+' uur':'vannacht'}</span></h3><div class="chips" style="margin:0">${[3,4,5,6,6.5,7,7.5,8,9,10,11].map(h=>`<button class="chip ${sl===h?'on':''}" style="${sl===h?'background:#f6e3e6;color:#4f0f1f':'background:#ffffff1c;color:#f6e3e6'}" data-act="sleep" data-v="${h}">${String(h).replace('.',',')}</button>`).join('')}</div>${sl?`<p class="sm" style="margin:10px 0 0;color:#f6e3e6b0">Telt in je pixels als ${esc(S.cfg.pix.find(p=>p.id==='sleep')?.lv?.[sleepLv(sl)-1]||'')}</p>`:''}</div>
  <div class="card"><h3>Gezond eten <span class="sm">${foodN(d.food)} van ${FOOD.length}</span></h3>${FOOD.map(([k,l])=>`<div class="ln ${(d.food||{})[k]?'done':''}"><button class="tick" data-act="food" data-v="${k}" aria-label="${l}">${(d.food||{})[k]?'✓':''}</button><span class="grow hw" style="text-decoration:none">${l}</span></div>`).join('')}</div>
  <div class="card"><h3>Hoe voel ik me</h3><div class="faces">${[1,2,3,4,5].map(i=>`<button class="${mv===i?'on':''}" data-act="pix" data-c="mood" data-v="${mv===i?0:i}" data-d="${s}" aria-label="${esc(mood?.lv?.[i-1]||i)}">${face(i,mood?.cols?.[i-1]||'#f3c96b')}</button>`).join('')}</div>${mv?`<p class="hw mut" style="margin:8px 0 0;text-align:center">${esc(mood?.lv?.[mv-1]||'')}</p>`:''}</div>
- <div class="card"><h3>Pixels <button data-act="go" data-v="pixels">Jaar</button></h3>${pixInputs(s).split('<div class="pxrow">').filter(x=>x&&!['mood','water','sleep','food'].some(c=>x.includes('data-c="'+c+'"'))).map(x=>'<div class="pxrow">'+x).join('')}</div>
+ <div class="card"><h3>Pixels <button data-act="go" data-v="pixels">Jaar</button></h3>${pixInputs(s).split('<div class="pxrow">').filter(x=>x&&!['mood','water','sleep','food','rate'].some(c=>x.includes('data-c="'+c+'"'))).map(x=>'<div class="pxrow">'+x).join('')}</div>
  <div class="card"><h3>Dankbaarheid</h3>${dayF('grat','Vandaag ben ik dankbaar voor…')}</div>
  <div class="card"><h3>Notities</h3>${dayF('note','Iets om te onthouden')}</div>
  <div class="card"><h3>Stickers van de dag <span class="sm">${(d.st||[]).length} van 3</span></h3><div class="stk">${STK.map(x=>`<button class="${(d.st||[]).includes(x[0])?'on':''}" data-act="stk" data-v="${x[0]}" aria-label="${x[1]}" title="${x[1]}">${stk(x[0])}</button>`).join('')}</div><p class="sm mut" style="margin:8px 0 0">Ze verschijnen ook in je maandagenda.</p></div>
@@ -542,7 +557,8 @@ V.herinneringen=()=>{const t=today(),up=upcoming(45),dn=all('task').filter(x=>x.
 function pixInputs(s){const d=day(s);return S.cfg.pix.map(p=>{const v=(d.p||{})[p.id]||0;
  return `<div class="pxrow"><b class="sm">${esc(p.n)}</b><div class="lv">${p.t==='y'
  ?`<button data-act="pix" data-c="${esc(p.id)}" data-v="${v?0:1}" data-d="${s}" class="${v?'on':''}" style="background:${v?esc(p.c):'var(--soft)'};color:${v?'#fff':'inherit'};min-width:80px">${v?'Gedaan':'Nee'}</button>`
- :(p.lv||[1,2,3,4,5]).map((l,i)=>`<button data-act="pix" data-c="${esc(p.id)}" data-v="${v===i+1?0:i+1}" data-d="${s}" class="${v===i+1?'on':''}" title="${esc(l)}" aria-label="${esc(p.n)}: ${esc(l)}" style="background:${esc(pixCol(p,i+1))};color:${p.id==='mood'?'#3b2a2d':(p.cols?i>0:i>2)?'#fff':'var(--ink)'};${p.sh?'font-size:12.5px;padding:2px 8px':''}">${p.sh?esc(l):i+1}</button>`).join('')}</div></div>`}).join('')}
+ :p.t==='o'?(p.lv||[]).map((l,i)=>(p.off||[]).includes(i+1)&&!pv(v).includes(i+1)?'':`<button data-act="pixo" data-c="${esc(p.id)}" data-i="${i+1}" data-d="${s}" class="opt ${pv(v).includes(i+1)?'on':''}" aria-pressed="${pv(v).includes(i+1)}"><span class="dot" style="background:${esc(optCol(p,i+1))}"></span>${esc(l)}</button>`).join('')+`<button class="opt add" data-act="pixoadd" data-c="${esc(p.id)}" data-d="${s}" aria-label="Optie toevoegen">+</button>`
+ :(p.lv||[1,2,3,4,5]).map((l,i)=>`<button data-act="pix" data-c="${esc(p.id)}" data-v="${v===i+1?0:i+1}" data-d="${s}" class="${v===i+1?'on':''}" title="${esc(l)}" aria-label="${esc(p.n)}: ${esc(l)}" style="background:${esc(pixCol(p,i+1))};color:${p.id==='mood'||p.id==='rate'?'#3b2a2d':p.id==='read'?(i>2&&i<5?'#fff':'var(--ink)'):(p.cols?i>0:i>2)?'#fff':'var(--ink)'};${p.sh?'font-size:12.5px;padding:2px 8px':''}">${p.sh?esc(l):i+1}</button>`).join('')}</div></div>`}).join('')}
 
 V.taken=()=>{const t=today(),L=lists();let ts=all('task');
  if(taskF==='vandaag')ts=ts.filter(x=>x.date&&x.date<=t);else if(taskF==='week')ts=ts.filter(x=>x.date&&diffD(t,x.date)<=7);else if(taskF!=='alles')ts=ts.filter(x=>x.list===taskF);
@@ -601,15 +617,15 @@ V.agenda=()=>{const m=A.mode,d=pd(A.d),t=today();let big,script,body,low='';
  return `<div class="ag"><div class="agtop"><h1 class="agt"><span class="agm">${esc(big)}</span><span class="ags">${esc(script)}</span></h1>${tabs}</div>${body}${low}</div>`};
 
 V.pixels=()=>{const p=S.cfg.pix.find(x=>x.id===P.cat)||S.cfg.pix[0];if(!p)return '<h1>Year in pixels</h1>'+empty('Voeg onderdelen toe bij Instellingen.');P.cat=p.id;
- const y=P.y,t=today();let cnt=[0,0,0,0,0,0],filled=0;let g='<span></span>'+MS.map(m=>`<span>${m[0].toUpperCase()}</span>`).join('');
- for(let dd=1;dd<=31;dd++){g+=`<span>${dd}</span>`;for(let mo=0;mo<12;mo++){const dt=new Date(y,mo,dd);if(dt.getMonth()!==mo){g+='<i class="px no"></i>';continue}const s=ds(dt),v=((day(s).p)||{})[p.id]||0;if(v){cnt[v]++;filled++}
-  g+=`<button class="px ${s===t?'td':''}" data-act="pxpick" data-d="${s}" style="${v?'background:'+esc(pixCol(p,v)):''}" aria-label="${fmt(s)}${v?': '+esc(p.t==='y'?'gedaan':(p.lv||[])[v-1]||v):''}"></button>`}}
+ const y=P.y,t=today();let cnt={},filled=0;let g='<span></span>'+MS.map(m=>`<span>${m[0].toUpperCase()}</span>`).join('');
+ for(let dd=1;dd<=31;dd++){g+=`<span>${dd}</span>`;for(let mo=0;mo<12;mo++){const dt=new Date(y,mo,dd);if(dt.getMonth()!==mo){g+='<i class="px no"></i>';continue}const s=ds(dt),v=((day(s).p)||{})[p.id]||0;if(pv(v).length){pv(v).forEach(i=>cnt[i]=(cnt[i]||0)+1);filled++}
+  g+=`<button class="px ${s===t?'td':''}" data-act="pxpick" data-d="${s}" style="${v?'background:'+esc(pixCol(p,v)):''}" aria-label="${fmt(s)}${pv(v).length?': '+esc(plab(p,v)):''}"></button>`}}
  const days=(y===new Date().getFullYear())?diffD(y+'-01-01',t)+1:(y<new Date().getFullYear()?(new Date(y,1,29).getMonth()===1?366:365):0);
- const dist=p.t==='y'?`<div class="kv"><span>Gedaan</span><b>${cnt[1]} van ${days} dagen</b></div><div class="bar"><i style="width:${days?cnt[1]/days*100:0}%;background:${esc(p.c)}"></i></div>`
- :(p.lv||['1','2','3','4','5']).map((l,i)=>`<div class="kv"><span>${esc(l)}</span><b>${cnt[i+1]}</b></div><div class="bar"><i style="width:${filled?cnt[i+1]/filled*100:0}%;background:${esc(pixCol(p,i+1))}"></i></div>`).join('');
+ const dist=p.t==='y'?`<div class="kv"><span>Gedaan</span><b>${cnt[1]||0} van ${days} dagen</b></div><div class="bar"><i style="width:${days?(cnt[1]||0)/days*100:0}%;background:${esc(p.c)}"></i></div>`
+ :(p.lv||['1','2','3','4','5']).map((l,i)=>`<div class="kv"><span>${esc(l)}</span><b>${cnt[i+1]||0}</b></div><div class="bar"><i style="width:${filled?(cnt[i+1]||0)/filled*100:0}%;background:${esc(pixCol(p,i+1))}"></i></div>`).join('');
  return `<div class="hd"><div><h1>Year in pixels</h1><p>Elke dag één vakje. Tik op een vakje om het in te vullen.</p></div><div class="nav3"><button data-act="py" data-v="-1" aria-label="Vorig jaar">‹</button><b style="font-size:20px;padding:0 6px">${y}</b><button data-act="py" data-v="1" aria-label="Volgend jaar">›</button></div></div>
  <div class="chips">${S.cfg.pix.map(x=>`<button class="chip ${x.id===p.id?'on':''}" data-act="pc" data-v="${esc(x.id)}"><span class="dot" style="display:inline-block;background:${esc(x.c)};margin-right:6px"></span>${esc(x.n)}</button>`).join('')}<button class="chip" data-act="go" data-v="instellingen">+ Onderdeel</button></div>
- <div class="g2"><div class="card"><div class="yp">${g}</div></div><div class="card"><h3>${esc(p.n)} in ${y}</h3>${dist}<p class="mut sm" style="margin-top:14px">${filled} dagen ingevuld.</p></div></div>`};
+ <div class="g2"><div class="card"><div class="yp">${g}</div></div><div class="card"><h3>${esc(p.n)} in ${y}</h3>${dist}<p class="mut sm" style="margin-top:14px">${filled} ${filled===1?'dag':'dagen'} ingevuld.${p.t==='o'?' Je kunt per dag 2 dingen kiezen, dan krijgt het vakje twee kleuren.':''}</p></div></div>`};
 
 const SEAS=[['winter','Winter','dec t/m feb'],['lente','Lente','mrt t/m mei'],['zomer','Zomer','jun t/m aug'],['herfst','Herfst','sep t/m nov']];
 const seasonOf=s=>{const m=pd(s).getMonth();return m===11||m<2?'winter':m<5?'lente':m<8?'zomer':'herfst'};
@@ -641,9 +657,9 @@ V.gewoontes=()=>{const hs=all('habit'),t=today(),[yy,mo]=[pd(t).getFullYear(),pd
 
 const JAR0=['Een rondje wandelen zonder telefoon','Een kop thee in alle rust','Je favoriete liedje luid meezingen','Vijf minuten stretchen','Iemand een lief berichtje sturen','Een gezichtsmasker','Een hoofdstuk lezen','Je bed verschonen','Een bloemetje voor jezelf kopen','Tien minuten niets doen','Iets tekenen of kleuren','Een warme douche met muziek','Vroeg naar bed vandaag','Drie dingen opschrijven waar je trots op bent','Je kamer even opruimen','Buiten een frisse neus halen','Een oude foto bekijken die je blij maakt','Een nieuw recept proberen'];
 let jarPick='';
-V.zelfzorg=()=>{const t=today(),p=day(t).p||{},sp=S.cfg.pix;const f=[['Slaap',p.sleep?[0,1,2,4,5,4][p.sleep]:0],['Stemming',p.mood],['Water',p.water||(day(t).water?Math.min(5,Math.ceil(day(t).water/1.6)):0)],['Gezond eten',p.food?Math.round(Math.min(4,p.food)*5/4):0],['Beweging',p.sport?5:0]];
+V.zelfzorg=()=>{const t=today(),p=day(t).p||{},sp=S.cfg.pix;const f=[['Slaap',p.sleep?[0,1,2,4,5,4][p.sleep]:0],['Stemming',p.mood],['Water',p.water||(day(t).water?Math.min(5,Math.ceil(day(t).water/1.6)):0)],['Gezond eten',p.food?Math.round(Math.min(4,p.food)*5/4):0],['Beweging',sportOK(p.sport)?5:0]];
  const known=f.filter(x=>x[1]),sc=known.length?Math.round(known.reduce((a,x)=>a+x[1],0)/known.length*20):0;
- const need=[];if(!p.sleep||p.sleep<=2)need.push(['Rust','Ga vanavond een half uur eerder naar bed en leg je telefoon weg.']);if(!(p.water>=3)&&!(day(t).water>=5))need.push(['Water','Pak nu een groot glas water.']);if(p.mood&&p.mood<=2)need.push(['Lief voor jezelf','Schrijf drie dingen op waar je dankbaar voor bent.']);if(!p.sport)need.push(['Bewegen','Een korte wandeling van tien minuten doet al veel.']);if(!need.length)need.push(['Goed bezig','Je zorgt goed voor jezelf vandaag. Geniet ervan.']);
+ const need=[];if(!p.sleep||p.sleep<=2)need.push(['Rust','Ga vanavond een half uur eerder naar bed en leg je telefoon weg.']);if(!(p.water>=3)&&!(day(t).water>=5))need.push(['Water','Pak nu een groot glas water.']);if(p.mood&&p.mood<=2)need.push(['Lief voor jezelf','Schrijf drie dingen op waar je dankbaar voor bent.']);if(!sportOK(p.sport))need.push(['Bewegen','Een korte wandeling van tien minuten doet al veel.']);if(!need.length)need.push(['Goed bezig','Je zorgt goed voor jezelf vandaag. Geniet ervan.']);
  const jar=[...JAR0,...(S.cfg.jar||[])];
  return `<div class="hd"><h1 class="agt"><span class="agm">Zelfzorg</span><span class="ags">zorg goed voor jou</span></h1></div>
  <div class="g2" style="margin-bottom:18px"><div class="card dark"><h3>Energie vandaag</h3><div class="big" style="font-size:58px">${known.length?sc:'–'}<span class="sm" style="font-family:DM Sans"> /100</span></div><div class="bat">${[...Array(10)].map((_,i)=>`<i class="${i<Math.round(sc/10)?'on':''}"></i>`).join('')}</div>
@@ -653,11 +669,11 @@ V.zelfzorg=()=>{const t=today(),p=day(t).p||{},sp=S.cfg.pix;const f=[['Slaap',p.
  <form class="add" data-form="jaradd" style="margin-top:16px"><input id="jarin" placeholder="Eigen idee toevoegen" aria-label="Eigen idee"><button class="btn ghost sm">Erbij</button></form></div>
  <div class="card"><h3>Even ademhalen</h3><div class="breath" id="breath">Klaar?</div><p class="sm mut" style="text-align:center">4 tellen in, 4 vasthouden, 6 uit.</p><div style="text-align:center"><button class="btn" data-act="breath" id="brbtn">Start</button></div></div></div>`};
 
-V.gezondheid=()=>{const t=today(),ids=['sleep','sport','food','water'],ps=S.cfg.pix.filter(p=>ids.includes(p.id)||p.health);
+V.gezondheid=()=>{const t=today(),ids=['sleep','sport','food','water','health','skin','period'],ps=S.cfg.pix.filter(p=>ids.includes(p.id)||p.health);
  const log=all('health').sort((a,b)=>String(b.date).localeCompare(a.date));
- return `<div class="hd"><div><h1>Gezondheid</h1><p>Slaap, sport, eten en water uit je pixels, plus je eigen logboek.</p></div><button class="btn" data-act="new" data-k="health">Iets loggen</button></div>
- <div class="g2"><div class="card"><h3>Afgelopen 30 dagen</h3>${ps.map(p=>{let n=0,sum=0;const cells=[...Array(30)].map((_,i)=>{const v=((day(addD(t,i-29)).p)||{})[p.id]||0;if(v){n++;sum+=v}return `<i style="${v?'background:'+esc(pixCol(p,v)):''}"></i>`}).join('');
- return `<div class="pxrow"><div><b class="sm">${esc(p.n)}</b><div class="sm mut">${p.t==='y'?n+' van 30 dagen':n?'gem. '+(sum/n).toFixed(1)+' van 5':'nog leeg'}</div></div><div class="strip">${cells}</div></div>`}).join('')}</div>
+ return `<div class="hd"><div><h1>Gezondheid</h1><p>Slaap, training, eten, water en hoe je je voelt uit je pixels, plus je eigen logboek.</p></div><button class="btn" data-act="new" data-k="health">Iets loggen</button></div>
+ <div class="g2"><div class="card"><h3>Afgelopen 30 dagen</h3>${ps.map(p=>{let n=0,sum=0;const cells=[...Array(30)].map((_,i)=>{const v=((day(addD(t,i-29)).p)||{})[p.id]||0;if(pv(v).length){n++;sum+=pv(v)[0]}return `<i style="${v?'background:'+esc(pixCol(p,v)):''}"></i>`}).join('');
+ return `<div class="pxrow"><div><b class="sm">${esc(p.n)}</b><div class="sm mut">${p.t==='y'||p.t==='o'?n+' van 30 dagen':n?'gem. '+(sum/n).toFixed(1)+' van 5':'nog leeg'}</div></div><div class="strip">${cells}</div></div>`}).join('')}</div>
  <div class="card"><h3>Logboek</h3><ul class="list">${log.slice(0,40).map(h=>`<li class="row"><div class="grow" data-act="edit" data-id="${esc(h.id)}"><div>${esc(h.type)}${h.val?': '+esc(h.val):''}</div><div class="meta">${fmtS(h.date)}${h.notes?' · '+esc(h.notes):''}</div></div></li>`).join('')||empty('Log sport, gewicht, doktersbezoek of medicijnen.')}</ul></div></div>`};
 
 
@@ -700,7 +716,7 @@ V.kamer=()=>{const r=rmCfg(),dn=all('rt'),t=today(),wk=dn.filter(x=>(pd(t)-pd(x.
  <div class="card"><h3>Houden of niet?</h3><div class="kv"><span><b>Houden</b></span><span class="sm mut">Gebruik ik het, of word ik er blij van?</span></div><div class="kv"><span><b>Weggeven</b></span><span class="sm mut">Goed, maar niet meer voor mij.</span></div><div class="kv"><span><b>Weg</b></span><span class="sm mut">Kapot, op of afval.</span></div><div class="kv"><span><b>Twijfeldoos</b></span><span class="sm mut">Weet ik nog niet, beslis ik later.</span></div><p class="hw mut" style="font-size:19px;margin-top:10px">Je hoeft niets in één keer te beslissen.</p></div></div>`};
 
 const sfCfg=()=>{const s=S.cfg.soft||(S.cfg.soft=clone(DEF.soft));if(!Array.isArray(s.daily))s.daily=clone(DEF.soft.daily);if(!Array.isArray(s.weekly))s.weekly=clone(DEF.soft.weekly);return s};
-const sfHas=(d,it)=>{const o=day(d),p=o.p||{};if(it.link==='water'&&(+p.water||0)>=5)return true;if(it.link==='read'&&(+p.read||0)>=1)return true;return !!(o.sf||{})[it.id]};
+const sfHas=(d,it)=>{const o=day(d),p=o.p||{};if(it.link==='water'&&(+p.water||0)>=5)return true;if(it.link==='read'&&readOK(p.read))return true;return !!(o.sf||{})[it.id]};
 const sfRest=d=>!!(day(d).sf||{}).rest;
 const sfDone=d=>sfCfg().daily.every(it=>sfHas(d,it)||(it.id==='walk'&&sfRest(d)));
 const wkStart=d=>{const x=pd(d);x.setDate(x.getDate()-((x.getDay()+6)%7));return ds(x)};
@@ -884,7 +900,7 @@ V.instellingen=()=>{const c=S.cfg,N=c.notif;
  <button class="btn ghost" data-act="icsin">Agendabestand kiezen</button>
  ${all('event').some(e=>e.src==='ics')?`<button class="btn del" data-act="icsclr">Geïmporteerde afspraken weghalen (${all('event').filter(e=>e.src==='ics').length})</button>`:''}</div>
  <div class="card"><h3>Agenda-categorieën</h3>${c.cats.map((x,i)=>`<div class="erow"><input type="color" value="${esc(x.c)}" data-cat="${i}" data-f="c" aria-label="Kleur"><input type="text" value="${esc(x.n)}" data-cat="${i}" data-f="n" aria-label="Naam"><button class="btn ghost sm" data-act="catdel" data-i="${i}">Weg</button></div>`).join('')}<button class="btn ghost sm" data-act="catadd">Categorie toevoegen</button></div>
- <div class="card"><h3>Onderdelen year in pixels</h3>${c.pix.map((x,i)=>`<div class="erow"><input type="color" value="${esc(x.c)}" data-pix="${i}" data-f="c" aria-label="Kleur"><input type="text" value="${esc(x.n)}" data-pix="${i}" data-f="n" aria-label="Naam"><select data-pix="${i}" data-f="t" aria-label="Soort"><option value="s" ${x.t==='s'?'selected':''}>Schaal 1-5</option><option value="y" ${x.t==='y'?'selected':''}>Ja of nee</option></select><button class="btn ghost sm" data-act="pixdel" data-i="${i}">Weg</button></div>`).join('')}<button class="btn ghost sm" data-act="pixadd">Onderdeel toevoegen</button></div>
+ <div class="card"><h3>Onderdelen year in pixels</h3>${c.pix.map((x,i)=>`<div class="erow"><input type="color" value="${esc(x.c)}" data-pix="${i}" data-f="c" aria-label="Kleur"><input type="text" value="${esc(x.n)}" data-pix="${i}" data-f="n" aria-label="Naam"><select data-pix="${i}" data-f="t" aria-label="Soort"><option value="s" ${x.t==='s'?'selected':''}>Schaal 1-5</option><option value="y" ${x.t==='y'?'selected':''}>Ja of nee</option><option value="o" ${x.t==='o'?'selected':''}>Kiezen uit opties</option></select>${x.t==='o'?`<button class="btn ghost sm" data-act="pixopts" data-i="${i}">Opties</button>`:''}<button class="btn ghost sm" data-act="pixdel" data-i="${i}">Weg</button></div>`).join('')}<button class="btn ghost sm" data-act="pixadd">Onderdeel toevoegen</button></div>
  <div class="card"><h3>Opslag</h3><p class="sm" style="margin:0">${esc($('#sync').textContent)}.</p><p class="sm mut">Alleen jij kunt deze planner openen.</p></div>
  </div>`};
 
@@ -907,7 +923,7 @@ const F={
 task:['To-do',[['title','Wat moet er gebeuren?','text'],['date','Deadline (mag leeg)','date'],['time','Tijd (mag leeg)','time'],['prio','Prioriteit','sel',[['h','Hoog'],['n','Normaal'],['l','Laag']]],['rep','Herhalen','sel',REP],['list','Lijst','list',lists],['notes','Notitie','area']]],
 event:['Afspraak',[['title','Titel','text'],['date','Datum','date'],['start','Begin','time'],['end','Eind','time'],['cat','Categorie','sel',()=>S.cfg.cats.map(c=>[c.id,c.n])],['rem','Herinnering','sel',[['','Standaard (instellingen)'],['10','10 min van tevoren'],['30','30 min van tevoren'],['60','1 uur van tevoren'],['1440','1 dag van tevoren']]],['rep','Herhalen','sel',REP],['place','Locatie','text'],['notes','Notitie','area']]],
 goal:['Doel',[['title','Doel','text'],['area','Levensgebied (bijv. gezondheid, studie)','text'],['deadline','Streefdatum','date'],['season','Seizoen','sel',[['','Vanzelf (via streefdatum)'],['winter','Winter'],['lente','Lente'],['zomer','Zomer'],['herfst','Herfst']]],['steps','Tussenstappen, één per regel','steps'],['notes','Waarom is dit belangrijk?','area']]],
-habit:['Gewoonte',[['title','Gewoonte','text'],['col','Kleur','sel',[['0','Roze'],['1','Perzik'],['2','Lavendel'],['3','Mint'],['4','Lucht'],['5','Boter']]],['link','Koppelen aan pixel','sel',()=>[['','Niet koppelen'],...S.cfg.pix.filter(p=>p.t==='y').map(p=>[p.id,p.n])]]]],
+habit:['Gewoonte',[['title','Gewoonte','text'],['col','Kleur','sel',[['0','Roze'],['1','Perzik'],['2','Lavendel'],['3','Mint'],['4','Lucht'],['5','Boter']]],['link','Koppelen aan pixel','sel',()=>[['','Niet koppelen'],...S.cfg.pix.filter(p=>p.t==='y'||p.id==='sport').map(p=>[p.id,p.n])]]]],
 health:['Gezondheid',[['date','Datum','date'],['type','Soort','sel',[['Sport','Sport'],['Gewicht','Gewicht'],['Slaap','Slaap'],['Arts','Arts of tandarts'],['Medicijn','Medicijn'],['Notitie','Notitie']]],['val','Waarde (bijv. 45 min hardlopen, 8 uur)','text'],['notes','Notitie','area']]],
 tx:['Geld',[['type','Soort','sel',[['u','Uitgave'],['i','Inkomen']]],['amt','Bedrag in euro','num'],['cat','Categorie','selnew',()=>[...new Set([...MONEYCATS,...Object.keys(S.cfg.budgets||{}),...all('tx').map(x=>x.cat).filter(Boolean)])]],['title','Omschrijving','text'],['date','Datum','date']]],
 proj:['Project',[['title','Project of opdracht','text'],['area','Soort','sel',[['Studie','Studie'],['Werk','Werk']]],['deadline','Deadline','date'],['status','Status','sel',[['todo','Te doen'],['bezig','Bezig'],['klaar','Klaar']]],['notes','Notitie','area']]],
@@ -1027,7 +1043,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('[data-act]');i
  case'sleep':{const v=+b.dataset.v;setDay(D,o=>{o.sleepH=o.sleepH===v?0:v;if(o.sleepH)o.p.sleep=sleepLv(o.sleepH);else delete o.p.sleep})}break;
  case'hidea':{const n=all('habit').length;put({k:'habit',id:mkid('habit'),title:b.dataset.v,col:String(n%6),created:new Date().toISOString()});toast('Toegevoegd: '+b.dataset.v)}break;
  case'food':{const v=b.dataset.v,fd=b.dataset.d||D;setDay(fd,o=>{o.food=Object.assign({},o.food);o.food[v]=!o.food[v];const n=foodN(o.food);if(n)o.p.food=n;else delete o.p.food});if(MD&&MD.k==='px')pxPick(fd)}break;
- case'score':{const v=+b.dataset.v;setDay(D,o=>{o.close=o.close||{};o.close.score=o.close.score===v?0:v})}break;
+ case'score':{const v=+b.dataset.v;setDay(D,o=>{o.close=o.close||{};o.close.score=o.close.score===v?0:v;if(o.close.score)o.p.rate=o.close.score;else delete o.p.rate})}break;
  case'stk':{const v=b.dataset.v;setDay(D,o=>{const a=o.st||[];if(a.includes(v))o.st=a.filter(x=>x!==v);else if(a.length<3)o.st=[...a,v];else{toast('Je kunt 3 stickers per dag kiezen.');o.st=a}})}break;
  case'jar':{const j=[...JAR0,...(S.cfg.jar||[])];let p;do{p=j[Math.floor(Math.random()*j.length)]}while(j.length>1&&p===jarPick);jarPick=p;render(true)}break;
  case'breath':breathe();break;
@@ -1063,7 +1079,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('[data-act]');i
  case'rmrw':{MD={k:'rmr'};const r=rmCfg().reward;$('#dlg').innerHTML=`<form id="rmrf"><h2>Mijn beloningen</h2><label for="rmr_t">Waar spaar je voor?</label><input id="rmr_t" value="${esc(r.title||'')}" placeholder="Bijv. een nieuwe Jellycat"><label for="rmr_n">Hoeveel hartjes?</label><input id="rmr_n" type="number" inputmode="numeric" value="${esc(r.need||30)}"><label for="rmr_i">Kleine beloning direct na een taakje (één per regel)</label><textarea id="rmr_i" style="min-height:120px">${esc(rmCfg().instant.join('\n'))}</textarea><div class="acts"><button type="button" class="btn ghost" data-act="fclose">Annuleren</button><button class="btn">Bewaren</button></div></form>`;$('#ov').hidden=false}break;
  case'sfstart':sfCfg().start=today();saveCfg();break;
  case'sfreset':sfCfg().start='';saveCfg();break;
- case'sftick':{const id=b.dataset.id,s=sfCfg(),it=[...s.daily,...s.weekly].find(x=>x.id===id),t=today(),on=it&&s.daily.includes(it)?sfHas(t,it):!!(day(t).sf||{})[id];setDay(t,o=>{o.sf=o.sf||{};if(on){delete o.sf[id];if(it&&it.link==='water'&&(+o.p.water||0)>=5)delete o.p.water;if(it&&it.link==='read'&&o.p.read===1)delete o.p.read}else{o.sf[id]=true;if(it&&it.link==='water')o.p.water=5;if(it&&it.link==='read'&&!(+o.p.read>=1))o.p.read=1}});if(!on&&sfDone(t)&&s.daily.includes(it))toast('Dag gehaald! Weer een bolletje erbij.');render(true)}break;
+ case'sftick':{const id=b.dataset.id,s=sfCfg(),it=[...s.daily,...s.weekly].find(x=>x.id===id),t=today(),on=it&&s.daily.includes(it)?sfHas(t,it):!!(day(t).sf||{})[id];setDay(t,o=>{o.sf=o.sf||{};if(on){delete o.sf[id];if(it&&it.link==='water'&&(+o.p.water||0)>=5)delete o.p.water;if(it&&it.link==='read'&&o.p.read===1)delete o.p.read}else{o.sf[id]=true;if(it&&it.link==='water')o.p.water=5;if(it&&it.link==='read'&&!readOK(o.p.read))o.p.read=1}});if(!on&&sfDone(t)&&s.daily.includes(it))toast('Dag gehaald! Weer een bolletje erbij.');render(true)}break;
  case'sfedit':{MD={k:'sfe'};const s=sfCfg();$('#dlg').innerHTML=`<form id="sfef"><h2>Mijn 75 soft</h2><label for="sf_d">Elke dag (één per regel)</label><textarea id="sf_d" style="min-height:150px">${esc(s.daily.map(i=>i.n).join('\n'))}</textarea><label for="sf_w">Eén keer per week (één per regel)</label><textarea id="sf_w" style="min-height:80px">${esc(s.weekly.map(i=>i.n).join('\n'))}</textarea><p class="sm mut">Wat je al afvinkte blijft staan als je de tekst van een regel aanpast.</p><div class="acts"><button type="button" class="btn ghost" data-act="fclose">Annuleren</button><button class="btn">Bewaren</button></div></form>`;$('#ov').hidden=false}break;
  case'wko':WKO=+b.dataset.v===0?0:Math.min(0,WKO+(+b.dataset.v));render(true);break;
  case'wkgo':{const cur=wkStart(today());WKO=Math.round((pd(b.dataset.d)-pd(cur))/(7*864e5));render(true);scrollTo(0,0)}break;
@@ -1088,8 +1104,11 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('[data-act]');i
  case'pkdel':{const o=clone(S.items.get(TR));o.pack.splice(+b.dataset.i,1);put(o)}break;
  case'pk0':{const o=clone(S.items.get(TR));o.pack=PACK0.map(t=>({t,d:false}));put(o)}break;
  case'sel':A.sel=b.dataset.d;if(A.mode==='week'){A.mode='dag';A.d=A.sel}render(true);break;
- case'pix':setDay(b.dataset.d,o=>{const v=+b.dataset.v;if(v)o.p[b.dataset.c]=v;else delete o.p[b.dataset.c]});if(MD&&MD.k==='px')pxPick(b.dataset.d);break;
+ case'pix':setDay(b.dataset.d,o=>{const v=+b.dataset.v;if(v)o.p[b.dataset.c]=v;else delete o.p[b.dataset.c];if(b.dataset.c==='rate'){o.close=Object.assign({},o.close);o.close.score=v||0}});if(MD&&MD.k==='px')pxPick(b.dataset.d);break;
  case'pxpick':pxPick(b.dataset.d);break;
+ case'pixo':{const c=b.dataset.c,i=+b.dataset.i;setDay(b.dataset.d,o=>{let a=pv(o.p[c]);if(a.includes(i))a=a.filter(x=>x!==i);else{a.push(i);if(a.length>2)a=a.slice(-2)}if(!a.length)delete o.p[c];else o.p[c]=a.length===1?a[0]:a});if(MD&&MD.k==='px')pxPick(b.dataset.d)}break;
+ case'pixoadd':{const p=S.cfg.pix.find(x=>x.id===b.dataset.c);if(!p)break;MD={k:'pxo',c:p.id,d:b.dataset.d,back:!!(MD&&MD.k==='px')};$('#dlg').innerHTML=`<form id="pxof"><h2>Nieuwe optie bij ${esc(p.n)}</h2><label for="pxo_n">Naam</label><input id="pxo_n" placeholder="Bijv. yoga"><label for="pxo_c">Kleur</label><input id="pxo_c" type="color" value="${OPC[(p.lv||[]).length%OPC.length]}"><div class="acts"><button type="button" class="btn ghost" data-act="fclose">Annuleren</button><button class="btn">Toevoegen</button></div></form>`;$('#ov').hidden=false;setTimeout(()=>$('#pxo_n')?.focus(),50)}break;
+ case'pixopts':{const p=S.cfg.pix[+b.dataset.i];if(!p)break;MD={k:'pxs',i:+b.dataset.i};$('#dlg').innerHTML=`<form id="pxsf"><h2>Opties van ${esc(p.n)}</h2><p class="sm mut">Pas de naam of kleur aan. Vink uit wat je niet meer wilt kiezen. Dagen die je al invulde blijven kloppen.</p>${(p.lv||[]).map((l,i)=>`<div class="erow"><input type="checkbox" data-po="${i}" ${(p.off||[]).includes(i+1)?'':'checked'} aria-label="Laten zien"><input type="color" data-pc="${i}" value="${esc(/^#/.test(optCol(p,i+1))?optCol(p,i+1):'#cccccc')}" aria-label="Kleur"><input type="text" data-pn="${i}" value="${esc(l)}" aria-label="Naam"></div>`).join('')}<label for="pxs_new">Nieuwe optie</label><input id="pxs_new" placeholder="Naam"><div class="acts"><button type="button" class="btn ghost" data-act="fclose">Annuleren</button><button class="btn">Bewaren</button></div></form>`;$('#ov').hidden=false}break;
  case'pc':P.cat=b.dataset.v;render(true);break;
  case'py':P.y+=+b.dataset.v;render(true);break;
  case'hab':if(!it)break;{const s=b.dataset.d,dn=habDone(it,s);setDay(s,o=>{if(it.link){if(dn)delete o.p[it.link];else o.p[it.link]=1}else{if(dn)delete o.h[it.id];else o.h[it.id]=true}})}break;
@@ -1126,6 +1145,8 @@ document.addEventListener('submit',ev=>{ev.preventDefault();const f=ev.target;
   if($('#sv_l').checked)put({k:'tx',id:mkid('tx'),type:MD.inn?'u':'i',amt:a,cat:'Spaarrekening',title:(MD.inn?'Naar ':'Van ')+o.title,date:d,created:new Date().toISOString()},true);
   const inn=MD.inn;closeForm();render(true);toast((inn?'Gestort. ':'Opgenomen. ')+o.title+' staat nu op '+eur(o.saved)+'.');return}
  if(f.id==='salf'){const v=$('#sal_n').value.trim().replace(',','.');const o=clone(moDoc(M));o.saldo=v===''?'':Number(v);closeForm();put(o);return}
+ if(f.id==='pxof'){const n=$('#pxo_n').value.trim();if(!n){toast('Geef de optie een naam.');return}const p=S.cfg.pix.find(x=>x.id===MD.c);if(p){const i0=(p.lv||[]).length;p.cols=(p.lv||[]).map((_,i)=>optCol(p,i+1));p.lv=[...(p.lv||[]),n];p.cols.push($('#pxo_c').value)}const {back,d}=MD;closeForm();saveCfg();if(back)pxPick(d);return}
+ if(f.id==='pxsf'){const p=S.cfg.pix[MD.i];if(p){const lv=clone(p.lv||[]),cols=lv.map((_,i)=>optCol(p,i+1)),off=[];document.querySelectorAll('[data-pn]').forEach(e=>{const i=+e.dataset.pn;lv[i]=e.value.trim()||lv[i]});document.querySelectorAll('[data-pc]').forEach(e=>{cols[+e.dataset.pc]=e.value});document.querySelectorAll('[data-po]').forEach(e=>{if(!e.checked)off.push(+e.dataset.po+1)});const nn=$('#pxs_new').value.trim();if(nn){lv.push(nn);cols.push(OPC[lv.length%OPC.length])}p.lv=lv;p.cols=cols;p.off=off}closeForm();saveCfg();return}
  if(f.id==='rgf'){S.cfg.readGoal=Math.max(1,+$('#rg_n').value||12);closeForm();saveCfg();return}
  if(f.id==='remf'){const v=$('#r_t').value.trim();if(!v){toast('Wat wil je onthouden?');return}put({k:'task',id:mkid('task'),title:v,date:$('#r_d').value,time:$('#r_h').value,list:$('#r_k').value,prio:'n',created:new Date().toISOString()});toast('Herinnering staat erin.');return}
  if(f.dataset.form==='jaradd'){const v=$('#jarin').value.trim();if(!v)return;S.cfg.jar=[...(S.cfg.jar||[]),v];jarPick=v;saveCfg();return}
@@ -1147,7 +1168,7 @@ document.addEventListener('change',e=>{const t=e.target,d=t.dataset;
  if(t.id==='jdate'&&t.value){jd=t.value;jed=false;render(true);return}
  if(d.selnew){const n=$('#'+t.id+'_new');if(n){n.hidden=t.value!=='__new';if(!n.hidden)n.focus()}return}
  if(d.cat!=null){S.cfg.cats[+d.cat][d.f]=t.value;saveCfg()}
- else if(d.pix!=null){const p=S.cfg.pix[+d.pix];p[d.f]=t.value;if(d.f==='t'&&t.value==='s'&&!p.lv)p.lv=['1','2','3','4','5'];if(d.f==='c')delete p.cols;saveCfg()}
+ else if(d.pix!=null){const p=S.cfg.pix[+d.pix];p[d.f]=t.value;if(d.f==='t'&&t.value==='s'&&!(p.lv&&p.lv.length===5))p.lv=['1','2','3','4','5'];if(d.f==='t'&&t.value==='o'&&!(p.lv&&p.lv.length)){p.lv=['Optie 1','Optie 2'];delete p.cols}if(d.f==='c'&&p.t!=='o')delete p.cols;saveCfg()}
  else if(t.id==='ftsub')FT.subj=t.value;
  else if(t.id==='l_date')LD.date=t.value;
  else if(d.cfgf){S.cfg[d.cfgf]=t.value;saveCfg()}
