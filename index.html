@@ -232,6 +232,13 @@ h5{font:500 12.5px "DM Sans",sans-serif;letter-spacing:.14em;text-transform:uppe
 .bkph b{font:600 15px/1.1 "Cormorant Garamond",serif;overflow:hidden;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical}.bkph i{font:normal 10px "DM Sans",sans-serif;opacity:.8;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .bkrib{position:absolute;top:0;right:12px;width:12px;height:26px;background:#F0DED0;box-shadow:0 1px 2px rgb(0 0 0/.3);clip-path:polygon(0 0,100% 0,100% 100%,50% 75%,0 100%)}
 .bkbig{width:150px;max-width:40%;aspect-ratio:2/3;flex:none;margin:0;pointer-events:none}
+.wm .wmap{width:100%;height:auto;display:block;border-radius:10px;touch-action:manipulation}
+.wmap .sea{fill:#efe4da}.wmap .land{fill:#e3d3c8;stroke:#f7f1ed;stroke-width:.6;vector-effect:non-scaling-stroke;cursor:pointer;transition:fill .4s}
+.wmap .land:hover{fill:#d9bfb1}.wmap .land.on{fill:#AE887B;filter:drop-shadow(0 0 3px rgb(174 136 123/.55))}.wmap .land.sel{fill:#8f6b5f}.wmap .land.on.sel{fill:#7d5b50}
+.wdot{pointer-events:none}.wdot .core{fill:#fffaf2;stroke:#5E5946;stroke-width:1}.wdot .glow{fill:#fff3c4;opacity:.55;animation:wglow 2.6s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes wglow{0%,100%{opacity:.25;transform:scale(.6)}50%{opacity:.75;transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){.wdot .glow{animation:none}}
+.wmbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px;min-height:44px}.lnk{text-decoration:underline;color:inherit;padding:2px 0}
 .spine.empty{background:none;border:1.5px dashed var(--pl);color:transparent}
 .ticket{display:grid;grid-template-columns:minmax(0,1fr) 120px;background:var(--pp);border-radius:8px;box-shadow:var(--sh);overflow:hidden;text-align:left;width:100%;padding:0}
 .ticket .l{padding:18px 20px}.ticket .r{border-left:2px dashed var(--pl);padding:18px 14px;background:var(--pr);display:flex;flex-direction:column;justify-content:center;text-align:center}
@@ -832,12 +839,36 @@ const bkCover=b=>{const [bg,fg]=BKC[parseInt(hash(b.title||b.id),36)%BKC.length]
 
 let TR='';const PACK0=['Paspoort of ID','Telefoon en oplader','Portemonnee','Medicijnen','Toilettas','Ondergoed en sokken','Pyjama','Kleding voor elke dag','Schoenen','Zonnebril','Boek voor onderweg','Oordopjes'];
 const code=s=>String(s||'???').replace(/[^A-Za-zÀ-ÿ]/g,'').slice(0,3).toUpperCase()||'???';
+/* ---------- wereldkaart ---------- */
+let WMR='w',WMC='';
+const REG={w:['Wereld'],eu:['Europa',-25,34,45,71],as:['Azië',25,-10,150,60],na:['Noord-Amerika',-170,8,-50,75],sa:['Zuid-Amerika',-92,-56,-30,14],af:['Afrika',-20,-36,55,38],oc:['Oceanië',110,-48,180,0]};
+function wproj(lon,lat){const W=window.WORLD,l=lon*Math.PI/180,p=lat*Math.PI/180,p2=p*p,p4=p2*p2;return [W.tx+W.k*l*(0.8707-0.131979*p2+p4*(-0.013791+p4*(0.003971*p2-0.001529*p4))),W.ty-W.k*p*(1.007226+p2*(0.015085+p4*(-0.044475+0.028874*p2-0.005916*p4)))]}
+function wbox(r){const W=window.WORLD,g=REG[r];if(!g||r==='w')return [0,0,W.w,W.h];const pts=[];for(let i=0;i<=4;i++)for(let j=0;j<=4;j++)pts.push(wproj(g[1]+(g[3]-g[1])*i/4,g[2]+(g[4]-g[2])*j/4));
+ let x0=Math.min(...pts.map(p=>p[0])),x1=Math.max(...pts.map(p=>p[0])),y0=Math.min(...pts.map(p=>p[1])),y1=Math.max(...pts.map(p=>p[1]));const w=x1-x0,h=y1-y0,ar=W.w/W.h;
+ if(w/h<ar){const nw=h*ar;x0-=(nw-w)/2;return [x0,y0,nw,h]}const nh=w/ar;y0-=(nh-h)/2;return [x0,y0,w,nh]}
+let wmLoading=false;function wmLoad(){if(window.WORLD||wmLoading)return;wmLoading=true;const sc=document.createElement('script');sc.src='/world.js';sc.onload=()=>{wmLoading=false;if(cur()==='reizen')render(true)};sc.onerror=()=>{wmLoading=false};document.head.appendChild(sc)}
+const ccName=cc=>(window.WORLD&&WORLD.c.find(c=>c.id===cc)||{}).n||cc||'';
+async function geo(q,cc){try{const r=await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&addressdetails=1&accept-language=nl&q='+encodeURIComponent(q)+(cc?'&countrycodes='+cc.toLowerCase():''));const a=await r.json();if(a&&a[0])return {lat:+a[0].lat,lon:+a[0].lon,cc:String(a[0].address?.country_code||'').toUpperCase()}}catch(e){}return null}
+async function placeLocate(o,quiet){if(o.title){const g=await geo(o.title,o.cc);if(g){o.lat=g.lat;o.lon=g.lon;if(!o.cc&&g.cc)o.cc=g.cc}}
+ if(!o.cc){if(!quiet)toast('Ik kon '+o.title+' niet vinden. Kies het land erbij.');openForm('place',null,o);return false}
+ put(o);WMC=o.cc;if(!quiet)toast((o.title||ccName(o.cc))+' staat op je kaart!');return true}
+function worldMap(){if(!window.WORLD){wmLoad();return '<div class="card wm"><div class="empty">Kaart laden…</div></div>'}
+ const W=window.WORLD,pl=all('place'),vis=new Set(pl.map(p=>p.cc).filter(Boolean)),vb=wbox(WMR),z=vb[2]/W.w;
+ const dots=pl.filter(p=>p.lat!=null&&p.lon!=null).map(p=>{const [x,y]=wproj(+p.lon,+p.lat);return `<g class="wdot" transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${z.toFixed(3)})"><circle r="12" class="glow"/><circle r="4" class="core"/><title>${esc(p.title||ccName(p.cc))}</title></g>`}).join('');
+ const sel=WMC&&W.c.find(c=>c.id===WMC),here=sel?pl.filter(p=>p.cc===WMC).sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))):[];
+ const n=vis.size;
+ return `<div class="card wm"><h3>Mijn wereldkaart <span class="sm">${n} ${n===1?'land':'landen'} · ${pl.filter(p=>p.title).length} plekken · ${Math.round(n/195*100)}% van de wereld</span></h3>
+ <div class="chips" style="margin:0 0 10px">${Object.entries(REG).map(([k,[l]])=>`<button class="chip ${WMR===k?'on':''}" data-act="wmr" data-v="${k}">${l}</button>`).join('')}</div>
+ <svg class="wmap" viewBox="${vb.map(v=>v.toFixed(1)).join(' ')}" role="img" aria-label="Wereldkaart met ${n} bezochte landen"><path d="${W.sphere}" class="sea"/>${W.c.map(c=>`<path d="${c.d}" class="land ${vis.has(c.id)?'on':''} ${c.id===WMC?'sel':''}" data-act="wmc" data-v="${c.id}"><title>${esc(c.n)}</title></path>`).join('')}${dots}</svg>
+ <div class="wmbar">${sel?`<div><b style="font-family:'Cormorant Garamond',serif;font-size:22px">${esc(sel.n)}</b>${here.length?`<div class="sm mut">${here.map(p=>`<button class="lnk" data-act="edit" data-id="${esc(p.id)}">${esc(p.title||'Het land zelf')}${p.date?' ('+fmtS(p.date)+' '+pd(p.date).getFullYear()+')':''}</button>`).join(' · ')}</div>`:'<div class="sm mut">Hier ben je nog niet geweest.</div>'}</div><div style="display:flex;gap:6px;flex-wrap:wrap">${vis.has(sel.id)?'':`<button class="pill on" data-act="wmhere" data-v="${sel.id}">Hier ben ik geweest</button>`}<button class="pill" data-act="new" data-k="place" data-cc="${sel.id}">+ Plek in ${esc(sel.n)}</button></div>`:`<span class="sm mut">Tik op een land, of voeg een plek toe.</span><button class="pill on" data-act="new" data-k="place">+ Plek toevoegen</button>`}</div></div>`}
 V.reizen=()=>{const tr=all('trip').sort((a,b)=>String(a.date).localeCompare(b.date)),t=today();if(!TR||!S.items.has(TR))TR=(tr.find(x=>(x.end||x.date)>=t)||tr[0]||{}).id||'';const c=S.items.get(TR);
  let det='';if(c){const pk=c.pack||[],days=c.date?[...Array(Math.min(30,Math.max(1,diffD(c.date,c.end||c.date)+1)))].map((_,i)=>addD(c.date,i)):[];
  det=`<div class="g2"><div class="card"><h3>Paklijst <span class="sm">${pk.filter(x=>x.d).length} van ${pk.length}</span></h3>${pk.map((x,i)=>`<div class="ln ${x.d?'done':''}"><button class="tick" data-act="pk" data-i="${i}" aria-label="Ingepakt">${x.d?'✓':''}</button><span class="grow hw">${esc(x.t)}</span><button class="sm mut" data-act="pkdel" data-i="${i}" aria-label="Weghalen">×</button></div>`).join('')}
  <form class="ln" data-form="pack"><span class="tick"></span><input id="pkin" class="hw" style="flex:1" placeholder="Iets toevoegen…" aria-label="Iets toevoegen aan je paklijst"></form>${pk.length?'':'<button class="pill" data-act="pk0" style="margin-top:10px">Standaard paklijst gebruiken</button>'}</div>
  <div class="card"><h3>Dagplanning</h3>${days.map((s,i)=>`<div class="dayplan"><div><b class="sm">Dag ${i+1}</b><div class="sm mut">${fmtS(s)}</div></div><textarea data-plan="${s}" placeholder="Wat ga je doen?" aria-label="Plan voor ${fmt(s)}">${esc((c.plan||{})[s]||'')}</textarea></div>`).join('')||'<div class="empty">Kies eerst een datum.</div>'}</div></div>`}
+ const done=tr.filter(x=>x.date&&(x.end||x.date)<t&&!all('place').some(p=>p.trip===x.id));
  return `<div class="hd"><h1 class="agt"><span class="agm">Reizen</span><span class="ags">op avontuur</span></h1><button class="btn" data-act="new" data-k="trip">Nieuwe reis</button></div>
+ ${worldMap()}${done.length?`<div class="card" style="margin:18px 0"><h3>Voorbije reizen</h3><p class="sm mut" style="margin-top:-6px">Zet ze met één tik op je kaart.</p>${done.map(x=>`<div class="ln"><span class="grow hw">${esc(x.title)} <span class="sm mut">${fmtS(x.date)} ${pd(x.date).getFullYear()}</span></span><button class="pill" data-act="wmtrip" data-id="${esc(x.id)}">Op de kaart</button></div>`).join('')}</div>`:'<div style="height:18px"></div>'}
  <div class="grid" style="margin-bottom:22px">${tr.map(x=>{const n=x.date?diffD(t,x.date):null;return `<button class="ticket ${x.id===TR?'on':''}" data-act="trsel" data-id="${esc(x.id)}"><div class="l"><div class="sm mut" style="letter-spacing:.12em;text-transform:uppercase">${esc(x.how||'Reis')}${x.code?' · '+esc(x.code):''}</div><div class="codes"><span>${esc(code(x.from||'Thuis'))}</span>${plane}<span>${esc(code(x.title))}</span></div><div class="hw" style="font-size:22px">${esc(x.title)}</div><div class="kvs"><div>Vertrek<b>${x.date?fmtS(x.date):'–'}</b></div><div>Terug<b>${x.end?fmtS(x.end):'–'}</b></div><div>Tijd<b>${esc(x.time||'–')}</b></div></div></div><div class="r">${n==null?'<span class="sm">Geen datum</span>':n>0?`<span class="sm">nog</span><b>${n}</b><span class="sm">${n===1?'dag':'dagen'}</span>`:(x.end||x.date)>=t?'<b style="font-size:26px">Nu!</b>':'<span class="sm">Geweest</span>'}</div></button>`}).join('')||'<div class="card">'+empty('Waar ga je naartoe?')+'</div>'}</div>
  ${c?`<div class="hd" style="margin-bottom:14px"><h2 style="font-style:italic">${esc(c.title)}</h2><button class="pill" data-act="edit" data-id="${esc(c.id)}">Reis wijzigen</button></div>`+det:''}`};
 
@@ -951,6 +982,7 @@ skill:['Iets leren',[['title','Wat leer je?','text'],['cat','Soort (bijv. taal, 
 work:['Rooster',[['typ','Soort','sel',[['werk','Werk'],['school','School'],['stage','Stage']]],['date','Datum','date'],['start','Begint om','time'],['end','Eindigt om','time'],['pause','Pauze','sel',[['0','Geen pauze'],['15','15 minuten'],['30','30 minuten'],['45','45 minuten'],['60','1 uur'],['90','1,5 uur']]],['note','Notitie (bijv. welke les of afdeling, mag leeg)','text'],['rep','Herhalen','sel',[['','Niet herhalen'],['w','Elke week'],['2w','Om de week']]],['until','Herhalen tot en met','date']]],
 save:['Spaarrekening of potje',[['title','Naam (bijv. spaarrekening, vakantiepot)','text'],['acct','Soort','sel',[['Spaarrekening','Spaarrekening'],['Spaarpotje','Spaarpotje']]],['saved','Huidig saldo in euro','num'],['goal','Doelbedrag (mag leeg)','num']]],
 fixed:['Vaste last',[['title','Naam (bijv. huur, Spotify)','text'],['amt','Bedrag per maand','num'],['day','Rond welke dag van de maand','num'],['kind','Soort','sel',[['Vaste last','Vaste last'],['Abonnement','Abonnement']]]]],
+place:['Plek waar ik was',[['title','Plaats (bijv. Barcelona, mag leeg)','text'],['cc','Land','sel',()=>[['','Zoek het land bij de plaats'],...(window.WORLD?WORLD.c.map(c=>[c.id,c.n]):[])]],['date','Wanneer','date'],['note','Herinnering (mag leeg)','text']]],
 trip:['Reis',[['title','Bestemming','text'],['from','Vertrek vanaf','text'],['date','Vertrekdatum','date'],['end','Terugkomst','date'],['time','Vertrektijd','time'],['how','Hoe','sel',[['Vliegtuig','Vliegtuig'],['Trein','Trein'],['Auto','Auto'],['Bus','Bus'],['Anders','Anders']]],['code','Vlucht- of treinnummer','text'],['notes','Notitie','area']]],
 skip:['Niet gekocht',[['title','Wat kocht je niet?','text'],['amt','Bedrag in euro','num'],['date','Datum','date']]],
 wt:['Gewicht',[['date','Datum','date'],['kg','Gewicht in kg','num'],['note','Hoe voel je je? (mag leeg)','text']]],
@@ -986,6 +1018,7 @@ function saveForm(){const {k,o}=MD,fs=F[k][1];
  if(k==='tx'&&!(o.amt>0)){toast('Vul een bedrag in.');return}
  if(k==='work'){if(!o.start||!o.end){toast('Vul je begin- en eindtijd in.');return}let m=tmin(o.end)-tmin(o.start);if(m<=0)m+=1440;m-=(+o.pause||0);if(m<=0){toast('De pauze is langer dan je werktijd.');return}o.hours=Math.round(m/60*100)/100}
  if(!o.created)o.created=new Date().toISOString();
+ if(k==='place'){if(!o.title&&!o.cc){toast('Vul een plaats of een land in.');return}if(!o.created)o.created=new Date().toISOString();const oo=clone(o);closeForm();placeLocate(oo);return}
  if(k==='work'){const rep=o.rep,un=o.until;delete o.rep;delete o.until;if(MD.isNew&&rep&&o.date){const stp=rep==='2w'?14:7,end=un&&un>o.date?un:addD(o.date,stp*12);let d=addD(o.date,stp),n=0;while(d<=end&&n<104){put(Object.assign(clone(o),{id:mkid('work'),date:d}),true);d=addD(d,stp);n++}toast((n+1)+' keer in je rooster gezet.')}}
  put(o);closeForm()}
 function pxPick(s){const p=S.cfg.pix.find(x=>x.id===P.cat);MD={k:'px'};const fdd=day(s).food||{};
@@ -1041,7 +1074,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('[data-act]');i
  if(a!=='fdel'&&a!=='fclose'&&b.tagName!=='A')ev.preventDefault();
  const it=id&&S.items.get(id);
  switch(a){
- case'new':openForm(b.dataset.k,null,b.dataset.typ?{typ:b.dataset.typ,date:b.dataset.d||(WKO&&cur()==='studie'?addD(wkStart(today()),WKO*7):today())}:b.dataset.d?(b.dataset.k==='task'?{date:b.dataset.d}:{date:b.dataset.d}):b.dataset.t?{type:b.dataset.t}:null);break;
+ case'new':openForm(b.dataset.k,null,b.dataset.cc?{cc:b.dataset.cc}:b.dataset.typ?{typ:b.dataset.typ,date:b.dataset.d||(WKO&&cur()==='studie'?addD(wkStart(today()),WKO*7):today())}:b.dataset.d?(b.dataset.k==='task'?{date:b.dataset.d}:{date:b.dataset.d}):b.dataset.t?{type:b.dataset.t}:null);break;
  case'edit':if(it)openForm(it.k,id);break;
  case'fclose':closeForm();break;
  case'fdel':if(MD&&MD.k&&F[MD.k]){if(b.dataset.sure){del(MD.id);closeForm()}else{b.dataset.sure=1;b.textContent='Zeker weten? Tik nog eens'}}break;
@@ -1114,6 +1147,10 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('[data-act]');i
  case'bkpicdel':{const o=clone(it),old=o.photo;delete o.photo;put(o);if(old)window.claude?.use?.('assets').then(a=>a&&a.delete(old)).catch(()=>{});bkView(id)}break;
  case'bkedit':closeForm();openForm('media',id);break;
  case'bfin':if(it){const o=clone(it);o.status='klaar';o.fin=today();if(o.pages)o.page=o.pages;put(o);toast('Uit! Hij staat nu bij Gelezen in je boekenkast.')}break;
+ case'wmr':WMR=b.dataset.v;render(true);break;
+ case'wmc':WMC=WMC===b.dataset.v?'':b.dataset.v;render(true);break;
+ case'wmhere':placeLocate({k:'place',id:mkid('place'),title:'',cc:b.dataset.v,created:new Date().toISOString()});break;
+ case'wmtrip':if(it){toast('Even zoeken waar '+it.title+' ligt…');placeLocate({k:'place',id:mkid('place'),title:it.title,date:it.date,trip:it.id,created:new Date().toISOString()})}break;
  case'trsel':TR=id;render(true);break;
  case'pk':{const o=clone(S.items.get(TR));o.pack[+b.dataset.i].d=!o.pack[+b.dataset.i].d;put(o)}break;
  case'pkdel':{const o=clone(S.items.get(TR));o.pack.splice(+b.dataset.i,1);put(o)}break;
