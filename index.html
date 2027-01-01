@@ -153,6 +153,10 @@ h5{font:500 12.5px "DM Sans",sans-serif;letter-spacing:.14em;text-transform:uppe
 .ent2{display:flex;align-items:center;gap:7px;text-align:left;color:inherit;padding:4px 0;min-height:36px;width:100%}
 .ent2 small{font-family:"DM Sans",sans-serif;font-size:13px;color:var(--mut)}
 .ent2.band{padding:4px 10px;border-radius:2px}
+.tl{position:relative}.tl .tlh{height:var(--H);min-height:0;align-items:start;padding-top:4px;box-sizing:border-box}
+.tlev{position:absolute;top:0;bottom:0;left:68px;right:0}
+.tlb{position:absolute;display:flex;flex-direction:column;justify-content:flex-start;align-items:flex-start;gap:2px;text-align:left;overflow:hidden;padding:4px 10px;border-radius:4px;border-left:3px solid;color:inherit;line-height:1.15;box-shadow:0 1px 2px rgb(0 0 0/.06)}
+.tlb.sh{flex-direction:row;align-items:center;gap:6px;white-space:nowrap}.tlb small{font-family:"DM Sans",sans-serif;font-size:13px;color:var(--mut)}
 .agwk{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:14px}
 .wbox{display:grid;grid-template-columns:58px minmax(0,1fr);border:1px solid var(--pl);min-height:130px}
 .wbox.td{border-color:var(--bx)}
@@ -471,6 +475,15 @@ function entries(s){const r=[];
  all('proj').forEach(p=>{if(p.deadline===s&&p.status!=='klaar')r.push({tm:'',t:'Deadline: '+p.title,c:'#D9970D',id:p.id,k:'proj'})});
  all('trip').forEach(p=>{if(p.date===s)r.push({tm:p.time||'',t:'Reis naar '+p.title,c:'#23557a',id:p.id,k:'trip'})});
  return r.sort((a,b)=>a.tm.localeCompare(b.tm))}
+/* dagschema: afspraken lopen over hun hele duur, overlappende naast elkaar */
+function dayTL(ev){const H=56,mins=t=>{const [h,m]=String(t).split(':').map(Number);return (h||0)*60+(m||0)};
+ const it=ev.map(x=>{const a=mins(x.tm);let b=x.end?mins(x.end):a+60;if(b<=a)b=x.end?1440:a+60;return Object.assign({},x,{a,b:Math.min(b,1440)})}).sort((p,q)=>p.a-q.a||q.b-p.b);
+ const h0=Math.min(6,...it.map(x=>Math.floor(x.a/60))),h1=24;
+ let grp=[],end=-1;const out=[];const flush=()=>{const cols=[];grp.forEach(x=>{let c=cols.findIndex(e=>e<=x.a);if(c<0){c=cols.length;cols.push(0)}cols[c]=x.b;x.col=c});grp.forEach(x=>{x.n=cols.length;out.push(x)});grp=[]};
+ it.forEach(x=>{if(grp.length&&x.a>=end){flush();end=-1}grp.push(x);end=Math.max(end,x.b)});flush();
+ const rows=[];for(let h=h0;h<h1;h++)rows.push(`<div class="hr tlh"><span class="sm mut">${pad(h)}:00</span><div></div></div>`);
+ return `<div class="tl" style="--H:${H}px">${rows.join('')}<div class="tlev">${out.map(x=>{const top=(x.a-h0*60)/60*H,ht=Math.max(28,(x.b-x.a)/60*H-3),sh=ht<50;
+  return `<button class="hw tlb ${sh?'sh':''}" data-act="edit" data-id="${esc(x.id)}" style="top:${top}px;height:${ht}px;left:calc(${x.col}*100%/${x.n});width:calc(100%/${x.n} - 4px);background:${tint(x.c)};border-left-color:${esc(x.c)}"><small>${esc(x.tm)}${x.end?'–'+esc(x.end):''}</small><span>${esc(x.t)}</span></button>`}).join('')}</div></div>`}
 const tasksOn=s=>all('task').filter(t=>t.date===s);
 
 /* ---------- algemene stukjes ---------- */
@@ -609,7 +622,7 @@ V.agenda=()=>{const m=A.mode,d=pd(A.d),t=today();let big,script,body,low='';
   const e=entries(s),allday=e.filter(x=>!x.tm),hrs=[];for(let h=6;h<=23;h++)hrs.push(h);
   const tk=all('task').filter(x=>x.date===s||(s===t&&!x.done&&x.date&&x.date<t)).sort(sortT),pr=all('task').filter(x=>!x.done&&x.prio==='h'&&(!x.date||x.date<=s)).sort(sortT).slice(0,3),tm=addD(s,1);
   body=`<div class="agday"><div><h5>Schema</h5>${allday.map(x=>`<div class="hr"><span class="sm mut">hele dag</span><div>${agHw(x).replace('class="hw ent2"',`class="hw ent2 band" style="background:${tint(x.c)}"`)}</div></div>`).join('')}
-  ${hrs.map(h=>{const ev=e.filter(x=>x.tm&&+x.tm.slice(0,2)===h);return `<div class="hr"><span class="sm mut">${pad(h)}:00</span><div>${ev.map(x=>`<button class="hw ent2 band" data-act="edit" data-id="${esc(x.id)}" style="background:${tint(x.c)}"><small>${esc(x.tm)}${x.end?'–'+esc(x.end):''}</small> ${esc(x.t)}</button>`).join('')}</div></div>`}).join('')}
+  ${dayTL(e.filter(x=>x.tm))}
   <button class="pill" data-act="new" data-k="event" data-d="${s}" style="margin-top:12px">+ Afspraak</button></div>
   <div><h5>Top prioriteiten</h5>${pr.map(agTick).join('')||'<div class="ln"><span class="hw mut">Geen</span></div>'}
   <h5>To-do's van deze dag</h5>${tk.map(agTick).join('')||'<div class="ln"><span class="hw mut">Niets gepland</span></div>'}<button class="pill" data-act="new" data-k="task" data-d="${s}" style="margin-top:10px">+ To-do</button>
